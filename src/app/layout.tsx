@@ -29,6 +29,9 @@ export const metadata: Metadata = {
   },
   description:
     "Fundación HOCES acompaña a niños, niñas, adolescentes y familias neurodivergentes en Padre Hurtado, Región Metropolitana, a través de terapias profesionales y acompañamiento integral.",
+  verification: {
+    other: { "msvalidate.01": "BF28432F27D46EE2BBA2E0F7BB498C88" },
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
