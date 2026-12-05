@@ -5,7 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/site-data";
 import { Container } from "@/components/site/Container";
 import { ButtonLink } from "@/components/site/Button";
+import { JsonLd } from "@/components/site/JsonLd";
 import { richTextToHtml } from "@/lib/utils";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function generateStaticParams() {
   const programs = await prisma.program.findMany({
@@ -26,6 +29,7 @@ export async function generateMetadata({
   return {
     title: program.name,
     description: program.shortDescription || program.name,
+    alternates: { canonical: `${SITE_URL}/servicios/${slug}` },
   };
 }
 
@@ -45,8 +49,19 @@ export default async function ProgramDetailPage({
 
   if (!program || program.status !== "PUBLISHED") notFound();
 
+  const serviceJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: program.name,
+    description: program.shortDescription || program.description || program.name,
+    provider: { "@type": "NGO", name: settings.orgName, url: SITE_URL },
+    areaServed: { "@type": "AdministrativeArea", name: settings.region },
+    url: `${SITE_URL}/servicios/${slug}`,
+  };
+
   return (
     <div className="py-16 sm:py-20">
+      <JsonLd data={serviceJsonLd} />
       <Container className="max-w-3xl">
         <p className="font-subheading text-sm uppercase tracking-wide text-olive">Servicio</p>
         <h1 className="mt-3 font-heading text-4xl font-extrabold text-forest">{program.name}</h1>

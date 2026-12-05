@@ -4,7 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Container } from "@/components/site/Container";
+import { JsonLd } from "@/components/site/JsonLd";
 import { richTextToHtml, formatDate } from "@/lib/utils";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function generateStaticParams() {
   const posts = await prisma.newsPost.findMany({ where: { status: "PUBLISHED" }, select: { slug: true } });
@@ -22,6 +25,7 @@ export async function generateMetadata({
   return {
     title: post.metaTitle || post.title,
     description: post.metaDescription || post.subtitle,
+    alternates: { canonical: `${SITE_URL}/noticias/${slug}` },
   };
 }
 
@@ -34,8 +38,21 @@ export default async function NewsDetailPage({
   const post = await prisma.newsPost.findUnique({ where: { slug }, include: { coverImage: true } });
   if (!post || post.status !== "PUBLISHED") notFound();
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.subtitle,
+    datePublished: post.publishedAt?.toISOString(),
+    dateModified: post.updatedAt.toISOString(),
+    author: { "@type": "Organization", name: post.author },
+    ...(post.coverImage && { image: post.coverImage.path }),
+    mainEntityOfPage: `${SITE_URL}/noticias/${slug}`,
+  };
+
   return (
     <article className="py-16 sm:py-20">
+      <JsonLd data={articleJsonLd} />
       <Container className="max-w-3xl">
         <Link href="/noticias" className="text-sm font-semibold text-olive hover:underline">
           ← Noticias

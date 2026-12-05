@@ -8,6 +8,7 @@ const STATIC_ROUTES = [
   "/quienes-somos",
   "/servicios",
   "/equipo",
+  "/directorio",
   "/noticias",
   "/transparencia",
   "/donaciones",

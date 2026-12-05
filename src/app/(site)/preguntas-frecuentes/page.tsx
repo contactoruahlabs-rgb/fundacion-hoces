@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { Container } from "@/components/site/Container";
 import { EmptyState } from "@/components/site/EmptyState";
 import { Eyebrow } from "@/components/site/Eyebrow";
+import { JsonLd } from "@/components/site/JsonLd";
 
 export const metadata: Metadata = {
   title: "Preguntas frecuentes",
@@ -15,8 +16,19 @@ export default async function FaqPage() {
     orderBy: { order: "asc" },
   });
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
+
   return (
     <div className="py-16 sm:py-20">
+      {faqs.length > 0 && <JsonLd data={faqJsonLd} />}
       <Container className="max-w-3xl">
         <Eyebrow>Ayuda</Eyebrow>
         <h1 className="mt-3 font-heading text-4xl font-extrabold text-forest">

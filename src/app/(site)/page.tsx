@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
 import { getAboutContent, getSiteSettings } from "@/lib/site-data";
@@ -12,6 +13,10 @@ import { HeroCarousel } from "@/components/site/HeroCarousel";
 import { OliveBranchOrnament, SeedClusterOrnament } from "@/components/site/BrandOrnament";
 import { DonationWidget } from "@/components/site/DonationWidget";
 import { richTextToHtml } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   const [blocks, programs, news, about, settings] = await Promise.all([
