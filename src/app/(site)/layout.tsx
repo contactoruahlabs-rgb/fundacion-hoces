@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Script from "next/script";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
@@ -7,6 +8,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { getSiteSettings, getSiteLogoPath } from "@/lib/site-data";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, logoPath] = await Promise.all([getSiteSettings(), getSiteLogoPath()]);
@@ -55,6 +57,19 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
 
   return (
     <>
+      {GA_MEASUREMENT_ID && (
+        <>
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
+          <Script id="ga4-init" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${GA_MEASUREMENT_ID}');
+            `}
+          </Script>
+        </>
+      )}
       <JsonLd data={organizationJsonLd} />
       <Header orgName={settings.orgName} logoPath={logoPath} whatsapp={settings.whatsapp} />
       <main id="main-content" className="flex-1">

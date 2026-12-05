@@ -5,13 +5,16 @@ const isDev = process.env.NODE_ENV !== "production";
 // 'unsafe-eval' solo se habilita en desarrollo: Next.js/React lo usan en modo dev para
 // reconstruir stack traces y el hot reload de Turbopack. React nunca usa eval() en producción,
 // así que esta directiva queda fuera del build de producción.
-const scriptSrc = isDev ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'" : "script-src 'self' 'unsafe-inline'";
+const scriptSrc = isDev
+  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com"
+  : "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com";
 // En desarrollo, Turbopack usa un WebSocket (HMR) hacia el propio origen.
 // https://*.supabase.co: el navegador sube imágenes directo a Supabase
 // Storage (ver MediaUploadForm), sin pasar por nuestro servidor.
+// google-analytics.com / googletagmanager.com: envío de eventos de GA4.
 const connectSrc = isDev
-  ? "connect-src 'self' ws: wss: https://*.supabase.co"
-  : "connect-src 'self' https://*.supabase.co";
+  ? "connect-src 'self' ws: wss: https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com"
+  : "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com";
 
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
